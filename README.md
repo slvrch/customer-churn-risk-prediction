@@ -59,23 +59,80 @@ To represent limited retention outreach capacity, this project evaluates three a
 
 The primary model selection metric is Average Precision. Classification threshold and customer prioritization are evaluated separately: threshold-based metrics assess binary predictions, while Top-K metrics assess the quality of the ranked customer list.
 
-## Data Description
+## Dataset Description
 
-| File | Area informasi |
-|--------|--------|
-| `customer_info.csv` | Informasi demografi pelanggan |
-| `online_service.csv` | Layanan telepon dan internet |
-| `payment_info.csv` | Kontrak, tagihan, dan pembayaran |
-| `service_option.csv` | Opsi atau layanan tambahan |
-| `status_analysis.csv` | Status dan informasi churn |
+### Dataset Source & Scope
 
-Kelima tabel digabungkan menggunakan customer_id sebagai key dengan left join dan validasi one_to_one.
+This project uses the Telco Customer Churn dataset, representing a fictional telecommunications company operating in California. The dataset contains a Q3 snapshot of **7,043 customer records**, with each row representing an individual customer.
 
-Hasil penggabungan awal: 7043 customer records
-Initial merged columns: 44
-Duplicate rows: 0
-Duplicate customer ID 0
-Unique customers 7.043
+The data provides information about customer demographics, subscribed telecommunication services, contract arrangements, payment methods, billing information, and customer churn status.
+
+The target variable is `churn_value`, which identifies whether a customer is recorded as churned or non-churned during the observed period.
+
+**Dataset Source:** [Why Do Customers Leave? Can You Spot the Churners?](https://www.kaggle.com/datasets/hassanelfattmi/why-do-customers-leave-can-you-spot-the-churners)  
+**License:** [CC0: Public Domain](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### Data Sources & Integration
+
+The dataset consists of five related CSV files containing customer information, online services, payment information, service options, and customer status analysis.
+
+The tables were consolidated using `customer_id` as the primary join key through left joins with one-to-one validation. Before integration, overlapping service columns in the service options table were removed to prevent duplicate columns.
+
+The initial merged dataset contained **7,043 customer records and 44 columns**.
+
+### Dataset Structure
+
+The initial merged dataset consists of **7,043 rows and 44 columns**, with one record representing one customer.
+
+Three additional helper columns were subsequently created for data quality and consistency checks: `offer_missing_flag`, `revenue_difference`, and `tenure_charge_anomaly`. This resulted in a 47-column analytical dataframe.
+
+The dataset contains numerical and categorical variables. Column names were standardized to lowercase and snake_case formatting.
+
+A duplicate check confirmed **7,043 unique customer IDs**, with no duplicate rows or duplicate customer identifiers.
+
+### Feature Overview
+
+The dataset contains customer information across several business domains:
+
+| Feature Group | Example Variables | Description |
+|---|---|---|
+| Customer Demographics | `age`, `gender`, `married`, `number_of_dependents` | Customer demographic characteristics |
+| Telecommunication Services | `phone_service`, `multiple_lines`, `internet_type` | Subscribed telephone and internet services |
+| Internet Add-ons | `online_security`, `online_backup`, `device_protection`, `premium_tech_support` | Additional internet service subscriptions |
+| Entertainment Services | `streaming_tv`, `streaming_movies`, `streaming_music` | Entertainment-related subscriptions |
+| Contract & Billing | `contract`, `paperless_billing`, `payment_method`, `monthly_charges` | Contract arrangements and billing information |
+| Customer Activity & Value | `tenure`, `total_charges`, `total_revenue`, `number_of_referrals`, `cltv` | Customer tenure, billing history, and value-related attributes |
+| Customer Outcome | `customer_status`, `churn_label`, `churn_value`, `churn_category`, `churn_reason` | Customer status and historical churn information |
+
+These feature groups provide a broad view of customer demographics, service usage, account arrangements, and historical outcomes.
+
+### Target Variable
+
+The target variable is `churn_value`, representing the historical churn outcome of each customer.
+
+| Target Value | Label | Customers | Percentage |
+|---|---|---:|---:|
+| 0 | Non-Churn | 5,174 | 73.46% |
+| 1 | Churn | 1,869 | 26.54% |
+| **Total** | | **7,043** | **100%** |
+
+The target distribution indicates class imbalance, with non-churn customers representing the majority class. This characteristic is considered during model development and evaluation.
+
+### Data Quality Overview
+
+Initial data quality checks identified missing values in three main columns:
+
+| Column | Missing Records | Treatment |
+|---|---:|---|
+| `internet_type` | 1,526 | Replaced with `No Internet Service` |
+| `offer` | 3,877 | Replaced with `Unknown` |
+| `churn_reason` | 5,174 | Replaced with `Not Applicable` |
+
+Duplicate checks identified no duplicate rows or duplicate customer IDs. The dataset also underwent numerical range validation, categorical consistency checks, and revenue reconciliation.
+
+Potential outliers were identified using the Interquartile Range (IQR) method. Extreme values were reviewed based on their business context rather than automatically removed, as high customer charges or usage values may represent valid customer behavior.
+
+After the documented missing-value handling, no null values remained in the analytical dataset.
 
 ## Exploratory Data Analysis
 
