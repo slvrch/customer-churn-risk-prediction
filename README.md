@@ -155,6 +155,14 @@ In contrast, churn rates between female (26.92%) and male customers (26.16%) wer
 
 These findings suggest that marital status and dependent status show more noticeable historical differences in churn rates than gender in this dataset.
 
+<img width="795" height="551" alt="image" src="https://github.com/user-attachments/assets/e75ba2fd-d559-4972-93a1-65d186b95d75" />
+
+<img width="786" height="561" alt="image" src="https://github.com/user-attachments/assets/0a187314-94c4-474c-9b9d-3e14480cbb0f" />
+
+<img width="796" height="533" alt="image" src="https://github.com/user-attachments/assets/8631f836-1aff-4d17-8541-f39158cc37db" />
+
+<img width="774" height="539" alt="image" src="https://github.com/user-attachments/assets/10cf9499-bae9-4992-b916-5b1d1924158a" />
+
 ### 2. Service & Subscription Analysis
 
 Historical churn rates varied across subscribed service categories.
@@ -256,11 +264,124 @@ EDA and statistical testing were conducted on the full dataset before the train-
 
 Additionally, the dataset does not provide individual observation timestamps or precise churn event dates. Consequently, the temporal availability of the analyzed features before churn cannot be fully verified.
 
-## Data Preparation & Feature Selection
+## Data Preparation
 
-## Model Experimentation & Selection
+Before model development, data quality checks and preparation were performed to ensure data consistency and feature reliability.
 
-## Calibration & Final Model
+Missing values were handled based on their business meaning. Missing `internet_type` values were replaced with `No Internet Service`, missing `offer` values with `Unknown`, and missing `churn_reason` values with `Not Applicable`.
+
+Numerical variables were reviewed using range validation and the Interquartile Range (IQR) method to identify potential outliers. Extreme values were assessed based on their business context rather than automatically removed.
+
+Additional consistency checks were conducted on derived and related variables, while revenue reconciliation was performed to validate `total_revenue` against its available billing components.
+
+The prepared analytical dataset was subsequently used for feature selection and model development. Model-specific preprocessing transformations were implemented within machine learning pipelines to ensure consistent data preparation during cross-validation.
+
+## Leakage Audit
+
+A feature leakage assessment was conducted to identify variables that could expose the target outcome or introduce information unavailable at the intended prediction point.
+
+Direct leakage variables, including `churn_label`, `customer_status`, `churn_category`, and `churn_reason`, were excluded from model inputs. The existing `churn_score` was also excluded from the baseline experiments because it represents an externally generated churn score.
+
+Additional variables with uncertain measurement timing or calculation periods, such as `satisfaction_score`, `cltv`, `offer`, and cumulative revenue-related attributes, were not selected for the final feature sets.
+
+Monthly Charges was separately evaluated in Experiment B due to its relevance to customer billing exposure, although its availability before individual churn events cannot be verified.
+
+## Feature Selection & Experiment Design
+
+Two feature sets were designed to evaluate the incremental contribution of Monthly Charges to customer churn classification.
+
+- **Experiment A – Baseline:** 18 predictors covering customer demographics, subscribed services, and account characteristics.
+- **Experiment B – Extended:** The same 18 baseline predictors with `monthly_charges` added, resulting in 19 features.
+
+The inclusion of `monthly_charges` in Experiment B was motivated by the EDA findings, which showed higher average monthly charges among churn customers ($74.44) compared with non-churn customers ($61.27). The experiment was designed to examine whether this billing information provides additional predictive value beyond the baseline customer and service attributes.
+
+This comparison was designed to assess whether monthly billing information improves model performance and to examine its relevance to the subsequent revenue-weighted customer prioritization strategy.
+
+Both experiments used the same target variable (`churn_value`) and identical data splits to ensure a consistent comparison.
+
+## Data Splitting & Preprocessing
+
+The dataset was split into training (70%), validation (15%), and test (15%) sets using stratified sampling with `random_state=42`.
+
+| Split | Records | Purpose |
+|---|---:|---|
+| Training | 4,930 | Model training, cross-validation, and hyperparameter tuning |
+| Validation | 1,056 | Model comparison and model selection |
+| Test | 1,057 | Final model evaluation |
+
+Separate preprocessing pipelines were constructed for numerical and categorical features. Numerical features were imputed using the median, while categorical features were imputed with a dedicated "Missing" category and transformed using One-Hot Encoding.
+The categorical encoding process used `OneHotEncoder` with `handle_unknown="ignore"` to accommodate previously unseen categories during model evaluation.
+
+StandardScaler was applied in the Logistic Regression pipeline, whereas tree-based model pipelines used numerical imputation without scaling.
+
+Preprocessing steps were integrated into model pipelines to ensure that transformations were fitted within each training fold during cross-validation.
+
+## Cross-Validation & Evaluation Strategy
+
+Stratified 5-Fold Cross-Validation was used on the training set to assess model performance across multiple folds while maintaining class proportions.
+
+A `DummyClassifier` using the prior strategy was included as a baseline benchmark. Average Precision was selected as the primary model selection metric due to the imbalanced target distribution.
+
+<img width="343" height="306" alt="image" src="https://github.com/user-attachments/assets/d7e241e2-1c38-4bcf-831c-66261db207c5" />
+
+Additional metrics included ROC-AUC, Precision, Recall, F1-score, and Balanced Accuracy to provide a broader assessment of classification performance.
+
+Cross-validation was performed exclusively on the training set, while the validation set was reserved for comparing model performance and making model selection decisions.
+
+## Model Experimentation
+
+Four machine learning algorithms were benchmarked across two feature sets, resulting in eight model configurations.
+
+<img width="699" height="198" alt="image" src="https://github.com/user-attachments/assets/14b03814-8bd9-490a-bd9e-1ee418ff0bfe" />
+
+- Logistic Regression was used as a linear classification baseline.
+- Decision Tree was evaluated to capture non-linear patterns and decision rules.
+- Random Forest was used as an ensemble tree-based approach.
+- XGBoost was evaluated as a gradient boosting model.
+
+Hyperparameter tuning was conducted using GridSearchCV for Logistic Regression and RandomizedSearchCV for Decision Tree, Random Forest, and XGBoost. Average Precision was used as the primary tuning objective.
+
+| Algorithms | Tuning Methods | Number of Randomised Search trials |
+|---|---:|---|
+| Logistic Regression | GridSearchCV | Grid search |
+| Decision Tree | RandomizedSearchCV | 30 |
+| Random Forest | RandomizedSearchCV | 40 |
+| XGBoost | RandomizedSearchCV | 40 |
+
+The experiments were evaluated using five-fold stratified cross-validation and subsequently compared on the validation set.
+
+## Model Comparison & Candidate Selection
+
+**A. Cross-Validation Comparison**
+
+| Model | Feature Set | Best CV AP | CV Std | Train-CV Gap |
+|--------|--------|--------|--------|--------|
+| Logistic Regression | A | 0,6803 | 0,0254 | 0,0124 |
+| Logistic Regression | B | 0,6985 | 0,0185 | 0,0120 |
+| Decision Tree | A | 0,6643 | 0,0177 | 0,0678 |
+| Decision Tree | B | 0,6534 | 0,0186 | 0,0403 |
+| Random Forest | A | 0,7049 | 0,0158 | 0,0243 |
+| Random Forest | B | 0,7036 | 0,0208 | 0,1328 |
+| XGBoost | A | **0,7135** | 0,0175 | 0,0423 |
+| XGBoost | B | 0,7131 | 0,0195 | 0,0370 |
+
+**B. Validation Performance Comparison**
+| Model | Feature Set | Validation AP | ROC-AUC | Brier |
+|--------|--------|--------|--------|--------|
+| Logistic Regression | A | 0,6642 | 0,8566 | 0,1314 |
+| Logistic Regression | B | 0,6724 | 0,8582 | 0,1304 |
+| Decision Tree | A | 0,6543 | 0,8564 | 0,1331 |
+| Decision Tree | B | 0,6543 | 0,8639 | 0,1283 |
+| Random Forest | A | 0,7021 | 0,8678 | 0,1274 |
+| Random Forest | B | 0,7099 | 0,8685 | 0,1256 |
+| XGBoost | A | 0,7090 | 0,8691 | 0,1392 |
+| XGBoost | B | **0,7125** | 0,8695 | 0,1382 |
+
+The cross-validation results showed that XGBoost-A achieved the highest Best CV Average Precision (0.7135), closely followed by XGBoost-B (0.7131). However, XGBoost-B achieved the highest validation Average Precision (0.7125), compared with 0.7090 for XGBoost-A.
+
+The addition of `monthly_charges` also improved validation Average Precision for Logistic Regression and Random Forest. These results indicate that the contribution of monthly billing information varied across algorithms.
+
+XGBoost-B was therefore retained as the leading candidate for further evaluation, with final selection subject to probability calibration and business-oriented evaluation.
 
 ## Final Test Evaluation
 
