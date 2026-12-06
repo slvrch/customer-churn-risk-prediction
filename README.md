@@ -276,13 +276,15 @@ Additional consistency checks were conducted on derived and related variables, w
 
 The prepared analytical dataset was subsequently used for feature selection and model development. Model-specific preprocessing transformations were implemented within machine learning pipelines to ensure consistent data preparation during cross-validation.
 
-## Leakage Audit
+## Leakage & Feature Audit
 
 A feature leakage assessment was conducted to identify variables that could expose the target outcome or introduce information unavailable at the intended prediction point.
 
 Direct leakage variables, including `churn_label`, `customer_status`, `churn_category`, and `churn_reason`, were excluded from model inputs. The existing `churn_score` was also excluded from the baseline experiments because it represents an externally generated churn score.
 
 Additional variables with uncertain measurement timing or calculation periods, such as `satisfaction_score`, `cltv`, `offer`, and cumulative revenue-related attributes, were not selected for the final feature sets.
+
+Redundant and derived variables were also excluded to avoid overlapping information in the predictor set. Examples included `partner`, which was identical to `married`; `under_30`, derived from `age`; `dependents`, derived from `number_of_dependents`; and `internet_service`, which was deterministically related to `internet_type`.
 
 Monthly Charges was separately evaluated in Experiment B due to its relevance to customer billing exposure, although its availability before individual churn events cannot be verified.
 
@@ -324,11 +326,13 @@ A `DummyClassifier` using the prior strategy was included as a baseline benchmar
 
 <img width="343" height="306" alt="image" src="https://github.com/user-attachments/assets/d7e241e2-1c38-4bcf-831c-66261db207c5" />
 
+The Dummy Classifier achieved a cross-validation Average Precision of 0.2653, providing a baseline reference based on the positive-class prevalence in the training data. This benchmark helps assess whether the developed machine learning models provide meaningful improvement beyond a simple prior-based prediction strategy.
+
 Additional metrics included ROC-AUC, Precision, Recall, F1-score, and Balanced Accuracy to provide a broader assessment of classification performance.
 
 Cross-validation was performed exclusively on the training set, while the validation set was reserved for comparing model performance and making model selection decisions.
 
-## Model Experimentation
+## Model Experimentation & Hyperparameter Tuning
 
 Four machine learning algorithms were benchmarked across two feature sets, resulting in eight model configurations.
 
@@ -341,12 +345,12 @@ Four machine learning algorithms were benchmarked across two feature sets, resul
 
 Hyperparameter tuning was conducted using GridSearchCV for Logistic Regression and RandomizedSearchCV for Decision Tree, Random Forest, and XGBoost. Average Precision was used as the primary tuning objective.
 
-| Algorithms | Tuning Methods | Number of Randomised Search trials |
+| Algorithms | Search Method | Search Budget per Feature Set |
 |---|---:|---|
-| Logistic Regression | GridSearchCV | Grid search |
-| Decision Tree | RandomizedSearchCV | 30 |
-| Random Forest | RandomizedSearchCV | 40 |
-| XGBoost | RandomizedSearchCV | 40 |
+| Logistic Regression | GridSearchCV | 12 parameter combinations |
+| Decision Tree | RandomizedSearchCV | 30 sampled configurations |
+| Random Forest | RandomizedSearchCV | 40 sample configurations |
+| XGBoost | RandomizedSearchCV | 40 sample configurations |
 
 The experiments were evaluated using five-fold stratified cross-validation and subsequently compared on the validation set.
 
@@ -356,32 +360,41 @@ The experiments were evaluated using five-fold stratified cross-validation and s
 
 | Model | Feature Set | Best CV AP | CV Std | Train-CV Gap |
 |--------|--------|--------|--------|--------|
-| Logistic Regression | A | 0,6803 | 0,0254 | 0,0124 |
-| Logistic Regression | B | 0,6985 | 0,0185 | 0,0120 |
-| Decision Tree | A | 0,6643 | 0,0177 | 0,0678 |
-| Decision Tree | B | 0,6534 | 0,0186 | 0,0403 |
-| Random Forest | A | 0,7049 | 0,0158 | 0,0243 |
-| Random Forest | B | 0,7036 | 0,0208 | 0,1328 |
-| XGBoost | A | **0,7135** | 0,0175 | 0,0423 |
-| XGBoost | B | 0,7131 | 0,0195 | 0,0370 |
+| Logistic Regression | A | 0.6803 | 0.0254 | 0.0124 |
+| Logistic Regression | B | 0.6985 | 0.0185 | 0.0120 |
+| Decision Tree | A | 0.6643 | 0.0177 | 0.0678 |
+| Decision Tree | B | 0.6534 | 0.0186 | 0.0403 |
+| Random Forest | A | 0.7049 | 0.0158 | 0.0243 |
+| Random Forest | B | 0.7036 | 0.0208 | 0.1328 |
+| XGBoost | A | **0.7135** | 0.0175 | 0.0423 |
+| XGBoost | B | 0.7131 | 0.0195 | 0.0370 |
 
 **B. Validation Performance Comparison**
 | Model | Feature Set | Validation AP | ROC-AUC | Brier |
 |--------|--------|--------|--------|--------|
-| Logistic Regression | A | 0,6642 | 0,8566 | 0,1314 |
-| Logistic Regression | B | 0,6724 | 0,8582 | 0,1304 |
-| Decision Tree | A | 0,6543 | 0,8564 | 0,1331 |
-| Decision Tree | B | 0,6543 | 0,8639 | 0,1283 |
-| Random Forest | A | 0,7021 | 0,8678 | 0,1274 |
-| Random Forest | B | 0,7099 | 0,8685 | 0,1256 |
-| XGBoost | A | 0,7090 | 0,8691 | 0,1392 |
-| XGBoost | B | **0,7125** | 0,8695 | 0,1382 |
+| Logistic Regression | A | 0.6642 | 0.8566 | 0.1314 |
+| Logistic Regression | B | 0.6724 | 0.8582 | 0.1304 |
+| Decision Tree | A | 0.6543 | 0.8564 | 0.1331 |
+| Decision Tree | B | 0.6543 | 0.8639 | 0.1283 |
+| Random Forest | A | 0.7021 | 0.8678 | 0.1274 |
+| Random Forest | B | 0.7099 | 0.8685 | 0.1256 |
+| XGBoost | A | 0.7090 | 0.8691 | 0.1392 |
+| XGBoost | B | **0.7125** | 0.8695 | 0.1382 |
+
+**Note:**
+- Recall, Precision, and F1-score were calculated using the default classification threshold of 0.50.
+- Brier Scores represent the original, uncalibrated model probabilities. Probability calibration is evaluated separately in the next stage.
+- Average Precision and ROC-AUC evaluate ranking and discrimination performance, respectively.
 
 The cross-validation results showed that XGBoost-A achieved the highest Best CV Average Precision (0.7135), closely followed by XGBoost-B (0.7131). However, XGBoost-B achieved the highest validation Average Precision (0.7125), compared with 0.7090 for XGBoost-A.
 
-The addition of `monthly_charges` also improved validation Average Precision for Logistic Regression and Random Forest. These results indicate that the contribution of monthly billing information varied across algorithms.
+The inclusion of `monthly_charges` improved validation Average Precision for Logistic Regression (0.6642 to 0.6724) and Random Forest (0.7021 to 0.7099). The improvement varied across algorithms, indicating that the additional billing feature did not contribute equally to all models.
 
-XGBoost-B was therefore retained as the leading candidate for further evaluation, with final selection subject to probability calibration and business-oriented evaluation.
+Random Forest-B also achieved a lower Brier Score (0.1256) than XGBoost-B (0.1382) before probability calibration. Meanwhile, the train-CV gap of Random Forest-B (0.1328) indicated a potential overfitting concern that required further evaluation.
+
+Based on the validation ranking performance and its relevance to the customer prioritization objective, XGBoost-B was retained as the leading candidate for subsequent probability calibration and business-oriented evaluation.
+
+Final model selection was deferred until the calibration and business evaluation stages.
 
 ## Final Test Evaluation
 
