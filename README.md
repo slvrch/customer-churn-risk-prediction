@@ -76,7 +76,7 @@ The target variable is `churn_value`, which identifies whether a customer is rec
 
 The dataset consists of five related CSV files containing customer information, online services, payment information, service options, and customer status analysis.
 
-The tables were consolidated using `customer_id` as the primary join key through left joins with one-to-one validation. Before integration, overlapping service columns in the service options table were removed to prevent duplicate columns.
+The tables were consolidated using `customer_id` as the join key through left joins with one-to-one validation. Before integration, overlapping service columns in the service options table were removed to prevent duplicate columns.
 
 The initial merged dataset contained **7,043 customer records and 44 columns**.
 
@@ -101,10 +101,14 @@ The dataset contains customer information across several business domains:
 | Internet Add-ons | `online_security`, `online_backup`, `device_protection`, `premium_tech_support` | Additional internet service subscriptions |
 | Entertainment Services | `streaming_tv`, `streaming_movies`, `streaming_music` | Entertainment-related subscriptions |
 | Contract & Billing | `contract`, `paperless_billing`, `payment_method`, `monthly_charges` | Contract arrangements and billing information |
-| Customer Activity & Value | `tenure`, `total_charges`, `total_revenue`, `number_of_referrals`, `cltv` | Customer tenure, billing history, and value-related attributes |
+| Customer Activity & Value | `tenure`, `total_charges`, `total_revenue`, `total_refunds`, `cltv`, `number_of_referrals` | Customer tenure, billing history, and value-related attributes |
+| Customer Engagement & Usage | `avg_monthly_gb_download`, `avg_monthly_long_distance_charges`, `referred_a_friend` | Internet usage, communication activity, and referrals |
 | Customer Outcome | `customer_status`, `churn_label`, `churn_value`, `churn_category`, `churn_reason` | Customer status and historical churn information |
+| Existing Customer Score | `churn_score`, `satisfaction_score` | Pre-existing customer scoring and satisfaction information |
 
-These feature groups provide a broad view of customer demographics, service usage, account arrangements, and historical outcomes.
+These feature groups provide a broad view of customer demographics, service usage, account arrangements, customer activity, and historical outcomes.
+
+The feature groups describe the variables available in the analytical dataset and do not represent the final model predictors. Feature selection and leakage assessment are discussed in the Data Preparation section.
 
 ### Target Variable
 
@@ -135,6 +139,122 @@ Potential outliers were identified using the Interquartile Range (IQR) method. E
 After the documented missing-value handling, no null values remained in the analytical dataset.
 
 ## Exploratory Data Analysis
+EDA was conducted to explore historical customer churn patterns across demographic characteristics, subscribed services, contract arrangements, payment methods, and numerical customer attributes.
+
+The analysis combines descriptive statistics and data visualization to compare churn rates between customer groups. Statistical testing was also performed to evaluate categorical associations and numerical differences between churn and non-churn customers.
+
+The objective is to identify relevant historical patterns and generate insights that can inform subsequent machine learning experiments and customer prioritization strategies.
+
+### 1. Demographic Analysis
+
+Customer churn rates differed across certain demographic groups.
+
+Customers without a spouse had a higher historical churn rate (32.96%) compared with married customers (19.66%). A similar pattern was observed for dependents: customers without dependents recorded a churn rate of 32.55%, while customers with dependents recorded 6.52%.
+
+In contrast, churn rates between female (26.92%) and male customers (26.16%) were relatively similar.
+
+These findings suggest that marital status and dependent status show more noticeable historical differences in churn rates than gender in this dataset.
+
+### 2. Service & Subscription Analysis
+
+Historical churn rates varied across subscribed service categories.
+
+Fiber Optic customers recorded the highest churn rate at 40.72%, compared with Cable (25.66%) and DSL (18.58%). Fiber Optic customers also had the highest average monthly charges at $91.53. Additionally, 62.01% of Fiber Optic customers were on Month-to-Month contracts.
+
+Differences were also observed in additional internet services. Customers without Online Security had a churn rate of 31.33%, compared with 14.61% among customers with the service. A similar pattern was found for Premium Tech Support (31.19% without the service versus 15.17% with it).
+
+These patterns highlight differences in historical churn across service and subscription groups, while further analysis is needed to understand the interaction between service choices, customer characteristics, and contract arrangements.
+
+### 3. Contract & Payment Analysis
+
+Contract arrangements showed substantial differences in historical churn rates. Month-to-Month customers recorded a churn rate of 45.84%, compared with 10.71% for One Year contracts and 2.55% for Two Year contracts.
+
+Payment methods also showed notable differences. Electronic Check customers had the highest churn rate (45.29%), while customers using automatic bank transfer and credit card recorded lower rates of 16.71% and 15.24%, respectively.
+
+Further exploration showed that 71.71% of Electronic Check customers were on Month-to-Month contracts. This overlap suggests that contract arrangements and payment methods should be considered together when understanding historical customer churn patterns.
+
+These findings identify contract type and payment method as important areas for further statistical analysis and model experimentation.
+
+<img width="824" height="624" alt="image" src="https://github.com/user-attachments/assets/16f0b96c-96a2-4c59-8271-7565711aecbe" />
+<img width="803" height="621" alt="image" src="https://github.com/user-attachments/assets/974d6d89-be2b-46c8-a314-8613cb96f7e0" />
+<img width="982" height="620" alt="image" src="https://github.com/user-attachments/assets/61b3be91-83e3-48ac-96f5-6be9184d135e" />
+<img width="802" height="617" alt="image" src="https://github.com/user-attachments/assets/f668134f-ab64-4e56-8176-bf679430e87a" />
+<img width="856" height="619" alt="image" src="https://github.com/user-attachments/assets/c1fef5ac-e033-44cb-b7d0-df42d4eecf4c" />
+<img width="811" height="619" alt="image" src="https://github.com/user-attachments/assets/0d74d8a2-fc06-4526-9b41-5a05eb489278" />
+
+### 4. Numerical Comparison
+
+Numerical analysis showed differences in Age and Monthly Charges between churn and non-churn customers.
+
+Churn customers had a higher average age (49.74 years) than non-churn customers (45.34 years). The difference in Monthly Charges was more pronounced: churn customers had an average of $74.44, compared with $61.27 among non-churn customers.
+
+The median Monthly Charges were also higher among churn customers ($79.65) than non-churn customers ($64.43).
+
+These findings indicate that historical churn customers were associated with higher monthly billing levels in the observed dataset.
+
+### Categorical Statistical Analysis
+
+Chi-square tests of independence were conducted to examine the association between categorical customer characteristics and historical churn. Holm correction was applied to adjust p-values for multiple comparisons, while Cramer's V was used to assess association strength.
+
+| No. | Feature | Chi-square Statistic | Holm-adjusted p-value | Cramer's V | Significance |
+|---:|---|---:|---:|---:|---|
+| 1 | `contract` | 1,445.29 | < 0.001 | 0.453 | Significant |
+| 2 | `internet_type` | 653.83 | 3.44e-140 | 0.305 | Significant |
+| 3 | `payment_method` | 648.14 | 5.52e-139 | 0.303 | Significant |
+| 4 | `dependents_group` | 433.73 | 3.50e-95 | 0.248 | Significant |
+| 5 | `paperless_billing` | 258.28 | 5.30e-57 | 0.191 | Significant |
+| 6 | `online_security` | 205.63 | 1.48e-45 | 0.171 | Significant |
+| 7 | `unlimited_data` | 194.55 | 3.55e-43 | 0.166 | Significant |
+| 8 | `premium_tech_support` | 190.17 | 2.92e-42 | 0.164 | Significant |
+| 9 | `married` | 158.73 | 1.93e-35 | 0.150 | Significant |
+| 10 | `online_backup` | 47.26 | 4.97e-11 | 0.082 | Significant |
+| 11 | `device_protection` | 30.51 | 2.32e-07 | 0.066 | Significant |
+| 12 | `streaming_tv` | 27.86 | 7.81e-07 | 0.063 | Significant |
+| 13 | `streaming_movies` | 26.25 | 1.50e-06 | 0.061 | Significant |
+| 14 | `streaming_music` | 14.42 | 5.85e-04 | 0.045 | Significant |
+| 15 | `multiple_lines` | 11.14 | 2.53e-03 | 0.040 | Significant |
+| 16 | `gender` | 0.48 | 6.78e-01 | 0.008 | Not Significant |
+| 17 | `phone_service` | 0.92 | 6.78e-01 | 0.011 | Not Significant |
+
+**Notes:**
+- Statistical significance was evaluated using Holm-adjusted p-values at a significance level of α = 0.05.
+- Cramer's V measures the strength of association between categorical variables and churn. Higher values indicate stronger associations.
+- Statistical significance does not necessarily indicate a strong association.
+- Contract, Internet Type, and Payment Method showed the highest Cramer's V values.
+- These results represent historical associations and do not imply causation.
+
+### Numerical Statistical Analysis
+
+Welch's t-tests were conducted to compare mean values between churn and non-churn customers. Hedges' g was used to quantify effect sizes, and Holm correction was applied to adjust for multiple comparisons.
+
+| Feature | Mean (Churn) | Mean (Non-Churn) | Mean Difference | Hedges' g | Holm-adjusted p-value |
+|---|---:|---:|---:|---:|---:|
+| `age` | 49.74 | 45.34 | +4.39 | 0.264 | 8.07e-21 |
+| `monthly_charges` | $74.44 | $61.27 | +$13.18 | 0.446 | 1.72e-72 |
+
+**Additional non-parametric analysis: Monthly Charges**
+
+| Metric | Churn | Non-Churn |
+|---|---:|---:|
+| Median Monthly Charges | $79.65 | $64.43 |
+
+The Mann-Whitney U test showed a statistically significant difference in Monthly Charges between the two groups (p = 3.31e-54), with a rank-biserial correlation of 0.242.
+
+### Key EDA Findings
+
+The exploratory analysis identified several customer characteristics associated with historical churn. Contract type showed the strongest categorical association with churn (Cramer's V = 0.453), followed by Internet Type (0.305) and Payment Method (0.303).
+
+Customers on Month-to-Month contracts, Fiber Optic users, and Electronic Check users recorded comparatively higher historical churn rates. Differences were also observed across additional internet services, particularly Online Security and Premium Tech Support.
+
+Numerical analysis further showed that customers recorded as churned had higher average Monthly Charges ($74.44) than non-churn customers ($61.27), with a larger effect size than Age.
+
+These findings provided exploratory context for subsequent feature selection and model experimentation. They also motivated the inclusion of monthly_charges in Experiment B and its use as a value component in the revenue-weighted customer prioritization strategy.
+
+**EDA Scope & Limitation**
+
+EDA and statistical testing were conducted on the full dataset before the train-validation-test split. Therefore, the findings are treated as exploratory observations rather than independent holdout evidence. The observed associations should not be interpreted as causal relationships.
+
+Additionally, the dataset does not provide individual observation timestamps or precise churn event dates. Consequently, the temporal availability of the analyzed features before churn cannot be fully verified.
 
 ## Data Preparation & Feature Selection
 
