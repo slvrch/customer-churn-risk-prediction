@@ -714,53 +714,139 @@ The selected XGBoost-B Sigmoid model, classification threshold, ranking strategy
 **Evaluation Scope:** The project represents historical customer churn classification and retention prioritization simulation. The assumed contact capacity is a business scenario, and the dataset does not provide sufficient individual timestamps to establish prospective churn prediction. Historical monthly charge exposure must not be interpreted as revenue saved or confirmed retention impact.
 
 ## Final Test Evaluation
+
 ### Test Set Evaluation Setup
-The final XGBoost-B Sigmoid model and business policy were evaluated using a held-out test set containing 1,057 customers. The test set consisted of 281 churners and 776 non-churners. The saved model bundle was loaded with its 19 selected features and previously established policy configuration. No model retraining, threshold optimization, or policy adjustment was performed using the test set.
+
+The final XGBoost-B Sigmoid model and business policy were evaluated using a held-out test set containing 1,057 customers, consisting of 281 churners and 776 non-churners.
+
+The saved model bundle was loaded with its 19 selected features and previously established policy configuration. The evaluation used the locked classification threshold of 0.24 and the Revenue-Weighted Ranking strategy under the simulated contact capacity of 200 customers across the full population.
+
+No model retraining, threshold optimization, or policy adjustment was performed using the test set.
 
 ### Classification Performance
-On the held-out test set, XGBoost-B Sigmoid achieved 76.25% accuracy, 81.14% recall, 53.52% precision, and an F1-score of 64.50% using the selected classification threshold of 0.24.
 
-The model correctly identified 228 out of 281 actual churners, while 53 churners were misclassified as non-churners. However, 198 non-churners were also classified as churners, indicating a trade-off between churn detection coverage and classification precision.
+The final model was evaluated using classification metrics, ranking metrics, and probability quality metrics.
 
-The model achieved an Average Precision of 0.7133 and ROC-AUC of 0.8721, with a Brier Score of 0.1252 and ECE of 0.0326.
+| Metric | Test Result |
+|---|---:|
+| Accuracy | 76.25% |
+| Balanced Accuracy | 77.81% |
+| Precision | 53.52% |
+| Recall | **81.14%** |
+| F1-score | 64.50% |
+| Average Precision | 0.7133 |
+| ROC-AUC | 0.8721 |
+| Brier Score | 0.1252 |
+| Expected Calibration Error (ECE) | 0.0326 |
 
-### Business Evaluation - Top-K Prioritization
-Under the simulated contact capacity of 200 customers across the full population, the test-set evaluation selected the top 30 customers using the Revenue-Weighted Ranking strategy.
+Using the selected classification threshold of 0.24, the model achieved 81.14% recall and 53.52% precision.
 
-Among the 30 selected customers, 21 were actual churners, resulting in 70.00% Precision@30 and 7.47% Recall@30. The selected customers represented $2,093.90 in historical monthly charges out of $20,606.15 associated with all actual churners in the test set, corresponding to a Revenue Exposure Capture@30 of 10.16%.
+The confusion matrix provides further insight into the classification results:
 
-These results indicate that the ranking strategy was able to concentrate actual churners and their associated historical monthly charge exposure within a limited priority list. However, the captured amount represents historical monthly charge exposure, not confirmed revenue loss or revenue saved through retention activities.
+| Actual / Predicted | Non-Churn | Churn |
+|---|---:|---:|
+| Actual Non-Churn | 578 | 198 |
+| Actual Churn | 53 | 228 |
+
+The model correctly identified 228 out of 281 actual churners, while 53 churners were misclassified as non-churners. Meanwhile, 198 non-churners were incorrectly classified as churners.
+
+The results indicate that the model achieved relatively high churn detection coverage, although this came with a trade-off in classification precision.
+
+In terms of ranking and probability quality, the model achieved an Average Precision of 0.7133 and ROC-AUC of 0.8721, with a Brier Score of 0.1252 and ECE of 0.0326 on the held-out test set.
+
+### Business Evaluation — Top-K Prioritization
+
+Under the simulated contact capacity of 200 customers across the full population of 7,043 customers, the test-set contact capacity was proportionally adjusted to Top-30.
+
+The selected customers were ranked using the Revenue-Weighted Ranking strategy:
+
+`Ranking Score = P(Churn) × MonthlyCharges`
+
+The top 30 customers with the highest ranking scores were selected for evaluation.
+
+The results are summarized below:
+
+| Metric | Test Result |
+|---|---:|
+| Test Population | 1,057 |
+| Simulated Top-K | 30 |
+| Actual Churners Captured | **21** |
+| False Positive Count | 9 |
+| Precision@30 | **70.00%** |
+| Recall@30 | 7.47% |
+| Revenue Exposure Capture@30 | **10.16%** |
+
+The historical monthly charge exposure captured by the selected customers was:
+
+| Component | Amount |
+|---|---:|
+| Captured Monthly Charges from Actual Churners | $2,093.90 |
+| Total Monthly Charges from All Actual Churners | $20,606.15 |
+| Revenue Exposure Capture@30 | 10.16% |
+
+Among the 30 selected customers, 21 were actual churners, resulting in 70.00% Precision@30 and 7.47% Recall@30.
+
+The selected customers represented $2,093.90 in historical monthly charges out of $20,606.15 associated with all actual churners in the test set.
+
+These results indicate that the Revenue-Weighted Ranking strategy concentrated actual churners and their associated historical monthly charge exposure within a limited priority list. However, the captured amount represents historical monthly charge exposure, not confirmed revenue loss or revenue saved through retention activities.
 
 ### Final Retention Priority Matrix
-Priority 1 — High Risk + High Charges
 
-A total of 88 customers fall into this group, with 59 having actually churned. This group is the top priority from the combined perspective of churn risk and exposure to monthly charges.
+The final retention priority segmentation was evaluated on the test set using the risk and monthly charge cutoffs established from the development set:
 
-Priority 2 — High Risk + Low/Moderate Charges
+- **Churn Risk Cutoff:** 0.505801
+- **Monthly Charges Cutoff:** $89.95
 
-It has a historical churn rate of 68.25 per cent, slightly higher than Priority 1. This indicates that Priority 2 is also significant in terms of churn risk, even though its monthly charges are relatively lower.
+The cutoffs were applied to divide customers into four priority segments.
 
-Priority 3 — Low/Moderate Risk + High Charges
+| Priority Segment | Customers | Actual Churners | Historical Churn Rate |
+|---|---:|---:|---:|
+| Priority 1: High Risk + High Charges | 88 | 59 | 67.05% |
+| Priority 2: High Risk + Low/Moderate Charges | 189 | 129 | 68.25% |
+| Priority 3: Low/Moderate Risk + High Charges | 164 | 28 | 17.07% |
+| Priority 4: Low/Moderate Risk + Low/Moderate Charges | 616 | 65 | 10.55% |
+| **Total** | **1,057** | **281** | **26.58%** |
 
-It has 28 actual churn customers out of 164 customers. This group may be a target for monitoring due to its higher monthly charges, even though its historical churn rate is lower.
+The segment results reveal different historical churn patterns:
 
-Priority 4 — Low/Moderate Risk + Low/Moderate Charges
+- **Priority 1 — High Risk + High Charges:** This group contains 88 customers, with 59 actual churners. It represents an important outreach priority because it combines high predicted churn risk with relatively high monthly charge exposure.
+- **Priority 2 — High Risk + Low/Moderate Charges:** This group contains 189 customers, with a historical churn rate of 68.25%, slightly higher than Priority 1. Despite having lower monthly charges, it remains important from a churn risk perspective.
+- **Priority 3 — Low/Moderate Risk + High Charges:** This group contains 28 actual churners out of 164 customers, representing a 17.07% historical churn rate. These customers may be considered for continued monitoring because of their higher monthly charge exposure.
+- **Priority 4 — Low/Moderate Risk + Low/Moderate Charges:** This is the largest segment, with 616 customers and a historical churn rate of 10.55%. It may be more suitable for routine monitoring rather than being a primary outreach priority.
 
-This group has the largest number of customers, namely 616, with a historical churn rate of 10.55 per cent. This group is more suitable for routine monitoring rather than being a primary outreach priority.
+The Top-30 ranking results also show that 29 selected customers belonged to Priority 1, while one belonged to Priority 2. Among these customers, 20 Priority 1 customers and one Priority 2 customer were actual churners.
 
+Overall, the priority matrix provides an additional perspective for organizing customers according to predicted churn risk and monthly charge exposure. The segment assignments represent a proposed prioritization framework rather than proven retention outcomes.
 
-### Final Evaluation Summary & Limitations
-The final XGBoost-B Sigmoid model achieved an Average Precision of 0.7133 and ROC-AUC of 0.8721 on the held-out test set. Using a classification threshold of 0.24, the model achieved 81.14% recall and identified 228 out of 281 actual churners.
+### Final Evaluation Summary
 
-Under the simulated contact capacity of 200 customers, the Revenue-Weighted Ranking strategy achieved 70.00% Precision@30 and captured 10.16% of the historical monthly charges associated with actual churners in the test set.
+The final XGBoost-B Sigmoid model achieved an Average Precision of 0.7133 and ROC-AUC of 0.8721 on the held-out test set. Using a classification threshold of 0.24, the model achieved 81.14% recall and correctly identified 228 out of 281 actual churners.
 
-The Retention Priority Matrix further differentiated customer groups based on churn risk and monthly charges. Priority 1 and Priority 2 showed substantially higher historical churn rates than Priority 3 and Priority 4.
+Under the simulated contact capacity of 200 customers, the Revenue-Weighted Ranking strategy selected 30 customers from the test set. Among them, 21 were actual churners, resulting in 70.00% Precision@30 and 10.16% Revenue Exposure Capture@30.
+
+The Retention Priority Matrix further differentiated customers based on predicted churn risk and monthly charges. Priority 1 and Priority 2 showed substantially higher historical churn rates than Priority 3 and Priority 4, highlighting their relevance for potential retention prioritization.
 
 Overall, the project demonstrates how machine learning outputs can support historical customer churn assessment and customer prioritization under simulated outreach constraints.
 
+<img width="601" height="489" alt="image" src="https://github.com/user-attachments/assets/175edfbd-9426-447c-ab9e-cc3d6477851b" />
 
+<img width="988" height="588" alt="image" src="https://github.com/user-attachments/assets/383e4ea8-664c-458e-81db-36b6c524d43f" />
 
+<img width="973" height="648" alt="image" src="https://github.com/user-attachments/assets/7ca0b0d3-a37d-49ef-9a90-6c992e1ad7c5" />
 
+<img width="988" height="587" alt="image" src="https://github.com/user-attachments/assets/08843b37-ed1b-453d-8043-fb736a6043de" />
+
+### Limitations
+
+Several limitations should be considered when interpreting the results:
+
+- **Temporal limitations:** The dataset does not provide sufficient individual observation timestamps or precise churn event dates to verify whether all selected features were available before churn occurred. Therefore, the results should not be interpreted as validated prospective churn predictions.
+- **Exploratory analysis scope:** EDA and statistical testing were conducted on the full dataset before the train-validation-test split. Consequently, exploratory findings describe historical patterns and are not independent holdout evidence.
+- **Simulated contact capacity:** The contact capacities of 100, 200, and 300 customers are business scenario assumptions rather than confirmed operational constraints.
+- **Revenue exposure interpretation:** Revenue Exposure Capture represents historical monthly charges associated with actual churners in the selected priority list. It does not measure confirmed revenue loss or revenue saved through retention interventions.
+- **Retention effectiveness:** The project evaluates historical churn patterns and customer prioritization. The effectiveness of proposed retention actions would require further validation through controlled retention experiments.
+
+This project is presented as a historical customer churn classification and retention prioritization simulation, rather than a validated prospective churn prediction system.
 
 
 
