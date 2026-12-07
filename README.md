@@ -1,6 +1,5 @@
-<img width="1359" height="408" alt="image" src="https://github.com/user-attachments/assets/82525968-f2ec-4700-9523-4b33879eb4a3" /># Customer Churn Classification & Revenue Exposure Prioritization
-
-# Project Overview
+# Customer Churn Classification & Revenue Exposure Prioritization
+## Project Overview
 
 This project analyzes historical customer churn patterns in a fictional telecommunications company in California using a Q3 snapshot of 7,043 customer records. It combines exploratory data analysis, statistical testing, and machine learning to examine customer characteristics associated with churn and support customer retention prioritization.
 
@@ -582,6 +581,7 @@ The evaluation was conducted across the three shortlisted models, two ranking st
 ### Customer Profiling & Retention Hypothesis
 
 Customer profiling was conducted to better understand the characteristics of customers appearing in the Top-K priority lists.
+
 The analysis compared XGBoost-B with Sigmoid Calibration and Random Forest-B Original across both ranking strategies and the Top-15, Top-30, and Top-45 validation customer lists.
 <img width="1359" height="408" alt="image" src="https://github.com/user-attachments/assets/8323d11c-0d06-4ed4-9add-c993a3fa1c7d" />
 
