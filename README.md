@@ -164,10 +164,9 @@ In contrast, churn rates between female (26.92%) and male customers (26.16%) wer
 
 These findings suggest that marital status and dependent status show more noticeable historical differences in churn rates than gender in this dataset.
 
+<img width="786" height="561" alt="image" src="https://github.com/user-attachments/assets/0a187314-94c4-474c-9b9d-3e14480cbb0f" />
 
-![Churn rate by marital status](<img width="786" height="561" alt="image" src="https://github.com/user-attachments/assets/0a187314-94c4-474c-9b9d-3e14480cbb0f" />)
-
-![Churn rate by dependents](<img width="796" height="533" alt="image" src="https://github.com/user-attachments/assets/8631f836-1aff-4d17-8541-f39158cc37db" />)
+<img width="796" height="533" alt="image" src="https://github.com/user-attachments/assets/8631f836-1aff-4d17-8541-f39158cc37db" />
 
 ### 2. Service & Subscription Analysis
 
@@ -178,6 +177,11 @@ Fiber Optic customers recorded the highest churn rate at 40.72%, compared with C
 Differences were also observed in additional internet services. Customers without Online Security had a churn rate of 31.33%, compared with 14.61% among customers with the service. A similar pattern was found for Premium Tech Support (31.19% without the service versus 15.17% with it).
 
 These patterns highlight differences in historical churn across service and subscription groups, while further analysis is needed to understand the interaction between service choices, customer characteristics, and contract arrangements.
+
+<img width="803" height="621" alt="image" src="https://github.com/user-attachments/assets/974d6d89-be2b-46c8-a314-8613cb96f7e0" />
+<img width="802" height="617" alt="image" src="https://github.com/user-attachments/assets/f668134f-ab64-4e56-8176-bf679430e87a" />
+<img width="856" height="619" alt="image" src="https://github.com/user-attachments/assets/c1fef5ac-e033-44cb-b7d0-df42d4eecf4c" />
+<img width="811" height="619" alt="image" src="https://github.com/user-attachments/assets/0d74d8a2-fc06-4526-9b41-5a05eb489278" />
 
 ### 3. Contract & Payment Analysis
 
@@ -190,11 +194,9 @@ Further exploration showed that 71.71% of Electronic Check customers were on Mon
 These findings identify contract type and payment method as important areas for further statistical analysis and model experimentation.
 
 <img width="824" height="624" alt="image" src="https://github.com/user-attachments/assets/16f0b96c-96a2-4c59-8271-7565711aecbe" />
-<img width="803" height="621" alt="image" src="https://github.com/user-attachments/assets/974d6d89-be2b-46c8-a314-8613cb96f7e0" />
+
 <img width="982" height="620" alt="image" src="https://github.com/user-attachments/assets/61b3be91-83e3-48ac-96f5-6be9184d135e" />
-<img width="802" height="617" alt="image" src="https://github.com/user-attachments/assets/f668134f-ab64-4e56-8176-bf679430e87a" />
-<img width="856" height="619" alt="image" src="https://github.com/user-attachments/assets/c1fef5ac-e033-44cb-b7d0-df42d4eecf4c" />
-<img width="811" height="619" alt="image" src="https://github.com/user-attachments/assets/0d74d8a2-fc06-4526-9b41-5a05eb489278" />
+
 
 ### 4. Numerical Comparison
 
@@ -205,6 +207,11 @@ Churn customers had a higher average age (49.74 years) than non-churn customers 
 The median Monthly Charges were also higher among churn customers ($79.65) than non-churn customers ($64.43).
 
 These findings indicate that historical churn customers were associated with higher monthly billing levels in the observed dataset.
+
+<img width="806" height="619" alt="image" src="https://github.com/user-attachments/assets/456b21e8-a371-42ba-9d65-62a34ddb3600" />
+
+<img width="783" height="539" alt="image" src="https://github.com/user-attachments/assets/9a6cab3f-f77b-4034-85e1-559c0de7db9f" />
+
 
 ### Categorical Statistical Analysis
 
@@ -375,6 +382,8 @@ The experiments were evaluated using five-fold stratified cross-validation and s
 | XGBoost | A | **0.7135** | 0.0175 | 0.0423 |
 | XGBoost | B | 0.7131 | 0.0195 | 0.0370 |
 
+**Notes:** Train-CV AP Gap represents the difference between training Average Precision and cross-validation Average Precision. A larger gap may indicate a greater risk of overfitting.
+
 **B. Validation Performance Comparison**
 | Model | Feature Set | Validation AP | ROC-AUC | Brier |
 |--------|--------|--------|--------|--------|
@@ -386,11 +395,6 @@ The experiments were evaluated using five-fold stratified cross-validation and s
 | Random Forest | B | 0.7099 | 0.8685 | 0.1256 |
 | XGBoost | A | 0.7090 | 0.8691 | 0.1392 |
 | XGBoost | B | **0.7125** | 0.8695 | 0.1382 |
-
-**Note:**
-- Recall, Precision, and F1-score were calculated using the default classification threshold of 0.50.
-- Brier Scores represent the original, uncalibrated model probabilities. Probability calibration is evaluated separately in the next stage.
-- Average Precision and ROC-AUC evaluate ranking and discrimination performance, respectively.
 
 The cross-validation results showed that XGBoost-A achieved the highest Best CV Average Precision (0.7135), closely followed by XGBoost-B (0.7131). However, XGBoost-B achieved the highest validation Average Precision (0.7125), compared with 0.7090 for XGBoost-A.
 
@@ -439,7 +443,7 @@ Isotonic Calibration achieved slightly lower Brier Score (0.1258) and ECE (0.018
 
 The calibration curves were examined to compare the relationship between mean predicted probabilities and observed churn rates. A diagonal reference line represents perfect calibration.
 
-<img width="711" height="577" alt="image" src="https://github.com/user-attachments/assets/23ce60a9-8288-48ca-bc4d-36aca7de4316" />
+<img width="797" height="640" alt="image" src="https://github.com/user-attachments/assets/e068e6b5-8f6b-4d11-b264-e08dc772ff4d" />
 
 The comparison included the original XGBoost-B, Sigmoid-calibrated XGBoost-B, and Isotonic-calibrated XGBoost-B. The curves provide a visual assessment of how closely each model's predicted probabilities align with observed churn frequencies.
 
@@ -477,8 +481,10 @@ The F1-score was used as the selection criterion to balance precision and recall
 
 | Model | Best Threshold | Precision | Recall | F1-score | Predicted Churn Rate |
 |---|---:|---:|---:|---:|---:|
-| XGB-B Sigmoid | **0.24** | 0.5548 | **0.8321** | **0.6657** | 39.77% |
+| XGB-B Sigmoid | **0.24** | 0.5548 | **0.8321** | 0.6657 | 39.77% |
 | XGB-B Isotonic | 0.36 | **0.6222** | 0.7000 | 0.6588 | 29.83% |
+| RF-B Original | 0.40 | 0.6250 | 0.7143 | 0.6667 | 30.30% |
+| LR-B Original | 0.36 | 0.5903 | 0.7821 | **0.6728** | 35.13% |
 
 XGBoost-B with Sigmoid Calibration achieved its highest F1-score of 0.6657 at a threshold of 0.24, with 55.48% precision and 83.21% recall.
 
@@ -577,7 +583,10 @@ The comparison focused on the following metrics:
 The evaluation was conducted across the three shortlisted models, two ranking strategies, and three contact-capacity scenarios.
 
 <img width="1365" height="456" alt="image" src="https://github.com/user-attachments/assets/b3b78f5c-f85a-4942-8aad-7a7ef4953d4b" />
+
 <img width="947" height="596" alt="image" src="https://github.com/user-attachments/assets/2afca888-f5c2-484d-96c4-741e5c8d9961" />
+
+The Revenue-Weighted Ranking strategy was chosen because it consistently secures a significantly higher monthly revenue value (Revenue Exposure) across various segments (Top-15, Top-30, Top-45) compared to a purely probabilistic approach. Although there is a tactical trade-off in the form of a slight reduction in the total number of churned customers reached (volume), this decision is highly beneficial financially as the retention team has successfully prioritised the retention of high-value customers who are at critical risk.
 
 **Selection focus:** The business evaluation considered both the ability to identify historical churners and the amount of associated historical monthly charge exposure captured within the assumed outreach capacity.
 
@@ -604,25 +613,50 @@ The profiling focused on seven customer attributes:
 
 The selected customer lists showed concentrated representation of customers associated with Month-to-Month contracts, Electronic Check payments, Fiber Optic internet services, no Online Security, no Premium Tech Support, and Paperless Billing.
 
-These characteristics were consistent with patterns identified in the earlier full-dataset EDA, where several customer groups exhibited relatively high historical churn rates.
+### Top-30 Customer Profile Comparison
 
-| Customer Characteristic | Historical EDA Churn Rate | Retention Hypothesis |
+A focused profiling analysis was conducted on the top 30 customers selected by XGBoost-B with Sigmoid Calibration using two ranking strategies on the validation set:
+
+- **Churn Probability Ranking:** Customers ranked by predicted churn probability.
+- **Revenue-Weighted Ranking:** Customers ranked by predicted churn probability multiplied by monthly charges.
+
+The analysis examined seven customer attributes to understand the composition of the selected priority lists.
+
+| Customer Characteristic | Churn Probability Ranking | Revenue-Weighted Ranking |
+|---|---:|---:|
+| Month-to-Month Contract | 30 (100.0%) | 30 (100.0%) |
+| Electronic Check | 29 (96.7%) | 27 (90.0%) |
+| Fiber Optic | 29 (96.7%) | 28 (93.3%) |
+| No Online Security | 30 (100.0%) | 29 (96.7%) |
+| No Premium Tech Support | 30 (100.0%) | 30 (100.0%) |
+| Paperless Billing: Yes | 29 (96.7%) | 30 (100.0%) |
+| Unlimited Data: Yes | 27 (90.0%) | 26 (86.7%) |
+
+The results show that both ranking strategies selected customer lists with substantial representation of Month-to-Month contracts, Electronic Check payments, Fiber Optic internet services, customers without Online Security, and customers without Premium Tech Support.
+
+These patterns are broadly consistent with the historical EDA findings, where several of these customer groups exhibited relatively high churn rates.
+
+The comparison also shows some differences between ranking strategies. Revenue-Weighted Ranking selected fewer Electronic Check customers (90.0%) than Churn Probability Ranking (96.7%), while its selected list contained a slightly higher proportion of customers using Paperless Billing (100.0% versus 96.7%).
+
+These results describe the composition of the selected customer lists rather than the individual predictive contribution of each feature. Further comparison against the overall customer population would be needed to determine whether these characteristics are genuinely overrepresented in the priority lists.
+
+### Retention Hypotheses
+
+Based on the historical EDA findings and customer profiles, several potential retention hypotheses were formulated:
+
+| Customer Characteristic | Historical EDA Churn Rate | Potential Retention Hypothesis |
 |---|---:|---|
-| Month-to-Month Contract | 45.84% | Contract and renewal assistance |
-| Electronic Check | 45.29% | Payment experience improvement |
-| Fiber Optic Internet | 40.72% | Internet service quality and value review |
-| No Online Security | 31.33% | Security service education |
-| No Premium Tech Support | 31.19% | Technical assistance |
-| Paperless Billing: Yes | 33.57% | Billing communication review |
-| Unlimited Data: Yes | 31.65% | Data plan value assessment |
+| Month-to-Month Contract | 45.84% | Review contract renewal options and long-term plan incentives |
+| Electronic Check | 45.29% | Review payment convenience and payment experience |
+| Fiber Optic Internet | 40.72% | Investigate service quality and perceived value |
+| No Online Security | 31.33% | Evaluate targeted security service education |
+| No Premium Tech Support | 31.19% | Assess technical support needs and service assistance |
+| Paperless Billing: Yes | 33.57% | Review billing communication and customer experience |
+| Unlimited Data: Yes | 31.65% | Evaluate data plan value and service satisfaction |
 
-The comparison also indicated that different ranking strategies could change customer representation within the priority lists, particularly when monthly charges were incorporated into the revenue-weighted score.
+The proposed interventions represent hypotheses for potential retention activities rather than proven solutions. Their effectiveness would need to be evaluated through controlled retention experiments.
 
-These characteristics were used to formulate possible retention hypotheses, including contract renewal assistance, payment experience improvement, service quality reviews, security service education, and technical support assistance.
-
-The findings describe historical associations and model-selected customer profiles. They do not establish causal drivers of churn or prove the effectiveness of the proposed retention interventions. In addition, the EDA churn rates were calculated using the full dataset before the train-validation-test split, so they should be interpreted as exploratory historical findings rather than independent holdout evidence.
-
-Further validation through controlled retention experiments would be required to assess whether the proposed interventions improve customer retention.
+These findings should also be interpreted in the context of the full-dataset EDA conducted before data splitting. The observed churn rates represent exploratory historical associations and do not establish causal relationships.
 
 ---
 
@@ -707,6 +741,7 @@ The test set, containing 1,057 customers, remained separate and was not used to 
 | Held-Out Test Set Size | 1,057 |
 
 The classification threshold of 0.24 was selected using the validation set and retained for final classification evaluation. The risk cutoff and monthly charges cutoff were recalculated using the development set for the final retention priority segmentation.
+The classification threshold is used for binary classification, whereas the risk and monthly charge cutoffs are used independently to construct the four-segment retention priority matrix.
 
 ### Benchmark Model
 
@@ -821,9 +856,33 @@ The segment results reveal different historical churn patterns:
 - **Priority 3 — Low/Moderate Risk + High Charges:** This group contains 28 actual churners out of 164 customers, representing a 17.07% historical churn rate. These customers may be considered for continued monitoring because of their higher monthly charge exposure.
 - **Priority 4 — Low/Moderate Risk + Low/Moderate Charges:** This is the largest segment, with 616 customers and a historical churn rate of 10.55%. It may be more suitable for routine monitoring rather than being a primary outreach priority.
 
-The Top-30 ranking results also show that 29 selected customers belonged to Priority 1, while one belonged to Priority 2. Among these customers, 20 Priority 1 customers and one Priority 2 customer were actual churners.
+### Top-30 Distribution by Retention Priority Segment
 
-Overall, the priority matrix provides an additional perspective for organizing customers according to predicted churn risk and monthly charge exposure. The segment assignments represent a proposed prioritization framework rather than proven retention outcomes.
+The Top-30 customers selected through Revenue-Weighted Ranking were further examined based on their retention priority segments.
+
+| Priority Segment | Selected Customers | Actual Churners | Actual Churn Rate within Segment |
+|---|---:|---:|---:|
+| Priority 1: High Risk + High Charges | 29 | 20 | 69.0% |
+| Priority 2: High Risk + Low/Moderate Charges | 1 | 1 | 100.0% |
+| Priority 3: Low/Moderate Risk + High Charges | 0 | 0 | — |
+| Priority 4: Low/Moderate Risk + Low/Moderate Charges | 0 | 0 | — |
+| **Total** | **30** | **21** | **70.0%** |
+
+The results show that 29 out of 30 selected customers (96.7%) belonged to Priority 1, while one customer belonged to Priority 2.
+
+Among the selected customers, 20 Priority 1 customers were recorded as churners, resulting in a segment precision of 69.0%. The single Priority 2 customer was also recorded as churned; however, this result is based on only one observation and should not be generalized to the entire segment.
+
+Overall, the Revenue-Weighted Ranking strategy achieved 70.0% Precision@30, identifying 21 actual churners among the 30 selected customers.
+
+The concentration of selected customers in Priority 1 is consistent with the ranking and segmentation framework, which combines predicted churn risk and monthly charges. It provides a descriptive view of how the prioritization policy allocates customers across the four segments, rather than independent evidence of retention effectiveness.
+
+### Retention Action Hypothesis
+
+Priority 1 can be considered a candidate group for a pilot retention outreach program because these customers combine high predicted churn risk with relatively high monthly charges.
+
+Potential interventions include reviewing contract renewal options, investigating service quality concerns, assessing technical support needs, and evaluating suitable plan alternatives.
+
+Any proposed incentives or service interventions should be tested through controlled experiments before their effectiveness or financial impact can be established.
 
 ### Final Evaluation Summary
 
