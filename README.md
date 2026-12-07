@@ -427,27 +427,25 @@ Both methods used the tuned XGBoost-B pipeline as the base estimator and a 5-fol
 
 ### Calibration Results
 
-The calibrated models were compared against the original XGBoost-B using Average Precision, ROC-AUC, Brier Score, and ECE.
+The calibrated models were compared against the XGBoost-B, RF-B and LR-B using Average Precision, ROC-AUC, Brier Score, and ECE.
 
 | Model | AP | ROC-AUC | Brier Score | ECE |
 |---|---:|---:|---:|---:|
 | XGB-B Original | 0.7125 | 0.8695 | 0.1382 | 0.0904 |
 | XGB-B Sigmoid | **0.7125** | **0.8695** | 0.1269 | 0.0289 |
-| XGB-B Isotonic | 0.6923 | 0.8679 | **0.1258** | **0.0189** |
+| XGB-B Isotonic | 0.6923 | 0.8679 | 0.1258 | 0.0189 |
+| RF-B Original | 0.7099 | 0.8684 | **0.1256** | **0.0174** |
+| LR-B Original | 0.6724 | 0.8582 | 0.1304 | 0.0292 |
 
 The results indicate that Sigmoid Calibration preserved the original XGBoost-B ranking performance, maintaining an AP of 0.7125 and ROC-AUC of 0.8695. It also improved probability quality, reducing the Brier Score from 0.1382 to 0.1269 and ECE from 0.0904 to 0.0289.
 
-Isotonic Calibration achieved slightly lower Brier Score (0.1258) and ECE (0.0189), but its AP decreased to 0.6923. This indicates that better calibration metrics did not necessarily translate into better ranking performance.
+Random Forest achieved slightly lower Brier Score (0.1256) and ECE (0.0174), but its AP decreased to 0.7099. This indicates that better calibration metrics did not necessarily translate into better ranking performance.
 
 ### Calibration Curve
 
 The calibration curves were examined to compare the relationship between mean predicted probabilities and observed churn rates. A diagonal reference line represents perfect calibration.
 
-<img width="797" height="640" alt="image" src="https://github.com/user-attachments/assets/e068e6b5-8f6b-4d11-b264-e08dc772ff4d" />
-
-The comparison included the original XGBoost-B, Sigmoid-calibrated XGBoost-B, and Isotonic-calibrated XGBoost-B. The curves provide a visual assessment of how closely each model's predicted probabilities align with observed churn frequencies.
-
-**Decision:** Sigmoid Calibration was selected because it improved probability quality while preserving the original XGBoost-B ranking performance. This calibrated model was carried forward to threshold optimization and subsequent business evaluation.
+<img width="796" height="641" alt="image" src="https://github.com/user-attachments/assets/3c7fe448-68a0-49c7-9055-bb62e13fe120" />
 
 ---
 
