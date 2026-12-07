@@ -1,4 +1,4 @@
-# Customer Churn Classification & Revenue Exposure Prioritization
+<img width="1359" height="408" alt="image" src="https://github.com/user-attachments/assets/82525968-f2ec-4700-9523-4b33879eb4a3" /># Customer Churn Classification & Revenue Exposure Prioritization
 
 # Project Overview
 
@@ -714,18 +714,50 @@ The selected XGBoost-B Sigmoid model, classification threshold, ranking strategy
 **Evaluation Scope:** The project represents historical customer churn classification and retention prioritization simulation. The assumed contact capacity is a business scenario, and the dataset does not provide sufficient individual timestamps to establish prospective churn prediction. Historical monthly charge exposure must not be interpreted as revenue saved or confirmed retention impact.
 
 ## Final Test Evaluation
+### Test Set Evaluation Setup
+The final XGBoost-B Sigmoid model and business policy were evaluated using a held-out test set containing 1,057 customers. The test set consisted of 281 churners and 776 non-churners. The saved model bundle was loaded with its 19 selected features and previously established policy configuration. No model retraining, threshold optimization, or policy adjustment was performed using the test set.
 
-## Business Evaluation & Customer Prioritization
+### Classification Performance
+On the held-out test set, XGBoost-B Sigmoid achieved 76.25% accuracy, 81.14% recall, 53.52% precision, and an F1-score of 64.50% using the selected classification threshold of 0.24.
 
-## Retention Priority Matrix
+The model correctly identified 228 out of 281 actual churners, while 53 churners were misclassified as non-churners. However, 198 non-churners were also classified as churners, indicating a trade-off between churn detection coverage and classification precision.
 
-## Key Findings & Business Recommendations
+The model achieved an Average Precision of 0.7133 and ROC-AUC of 0.8721, with a Brier Score of 0.1252 and ECE of 0.0326.
 
-## Limitations & Future Improvements
+### Business Evaluation - Top-K Prioritization
+Under the simulated contact capacity of 200 customers across the full population, the test-set evaluation selected the top 30 customers using the Revenue-Weighted Ranking strategy.
 
-## How to Run the Project
+Among the 30 selected customers, 21 were actual churners, resulting in 70.00% Precision@30 and 7.47% Recall@30. The selected customers represented $2,093.90 in historical monthly charges out of $20,606.15 associated with all actual churners in the test set, corresponding to a Revenue Exposure Capture@30 of 10.16%.
 
-## Tools & Technologies
+These results indicate that the ranking strategy was able to concentrate actual churners and their associated historical monthly charge exposure within a limited priority list. However, the captured amount represents historical monthly charge exposure, not confirmed revenue loss or revenue saved through retention activities.
+
+### Final Retention Priority Matrix
+Priority 1 — High Risk + High Charges
+
+A total of 88 customers fall into this group, with 59 having actually churned. This group is the top priority from the combined perspective of churn risk and exposure to monthly charges.
+
+Priority 2 — High Risk + Low/Moderate Charges
+
+It has a historical churn rate of 68.25 per cent, slightly higher than Priority 1. This indicates that Priority 2 is also significant in terms of churn risk, even though its monthly charges are relatively lower.
+
+Priority 3 — Low/Moderate Risk + High Charges
+
+It has 28 actual churn customers out of 164 customers. This group may be a target for monitoring due to its higher monthly charges, even though its historical churn rate is lower.
+
+Priority 4 — Low/Moderate Risk + Low/Moderate Charges
+
+This group has the largest number of customers, namely 616, with a historical churn rate of 10.55 per cent. This group is more suitable for routine monitoring rather than being a primary outreach priority.
+
+
+### Final Evaluation Summary & Limitations
+The final XGBoost-B Sigmoid model achieved an Average Precision of 0.7133 and ROC-AUC of 0.8721 on the held-out test set. Using a classification threshold of 0.24, the model achieved 81.14% recall and identified 228 out of 281 actual churners.
+
+Under the simulated contact capacity of 200 customers, the Revenue-Weighted Ranking strategy achieved 70.00% Precision@30 and captured 10.16% of the historical monthly charges associated with actual churners in the test set.
+
+The Retention Priority Matrix further differentiated customer groups based on churn risk and monthly charges. Priority 1 and Priority 2 showed substantially higher historical churn rates than Priority 3 and Priority 4.
+
+Overall, the project demonstrates how machine learning outputs can support historical customer churn assessment and customer prioritization under simulated outreach constraints.
+
 
 
 
