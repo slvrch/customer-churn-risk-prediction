@@ -481,6 +481,7 @@ Meanwhile, the isotonic-calibrated model achieved its highest F1-score of 0.6588
 At the selected thresholds, the sigmoid-calibrated model identified a larger proportion of validation customers as potential churners, resulting in a higher recall but lower precision than the isotonic-calibrated model.
 
 ### Threshold Optimization Visualization
+<img width="1364" height="468" alt="image" src="https://github.com/user-attachments/assets/69065d79-e936-4828-ad17-075702606240" />
 
 The threshold analysis visualizes how Precision, Recall, and F1-score change across the evaluated threshold values.
 
@@ -569,6 +570,9 @@ The comparison focused on the following metrics:
 
 The evaluation was conducted across the three shortlisted models, two ranking strategies, and three contact-capacity scenarios.
 
+<img width="1365" height="456" alt="image" src="https://github.com/user-attachments/assets/b3b78f5c-f85a-4942-8aad-7a7ef4953d4b" />
+<img width="947" height="596" alt="image" src="https://github.com/user-attachments/assets/2afca888-f5c2-484d-96c4-741e5c8d9961" />
+
 **Selection focus:** The business evaluation considered both the ability to identify historical churners and the amount of associated historical monthly charge exposure captured within the assumed outreach capacity.
 
 ---
@@ -578,8 +582,8 @@ The evaluation was conducted across the three shortlisted models, two ranking st
 ### Customer Profiling & Retention Hypothesis
 
 Customer profiling was conducted to better understand the characteristics of customers appearing in the Top-K priority lists.
-
 The analysis compared XGBoost-B with Sigmoid Calibration and Random Forest-B Original across both ranking strategies and the Top-15, Top-30, and Top-45 validation customer lists.
+<img width="1359" height="408" alt="image" src="https://github.com/user-attachments/assets/8323d11c-0d06-4ed4-9add-c993a3fa1c7d" />
 
 The profiling focused on seven customer attributes:
 
