@@ -3,21 +3,23 @@
 
 This project analyzes historical customer churn patterns in a fictional telecommunications company in California using a Q3 snapshot of 7,043 customer records. It combines exploratory data analysis, statistical testing, and machine learning to examine customer characteristics associated with churn and support customer retention prioritization.
 
+The project produces two main analytical outputs: a customer churn classification model and a revenue-weighted customer prioritization framework to support simulated retention outreach decisions.
+
 Four machine learning algorithms—Logistic Regression, Decision Tree, Random Forest, and XGBoost—were benchmarked across two feature sets, resulting in eight model configurations. XGBoost-B with Sigmoid Calibration was selected as the final model, achieving **0.7133 Average Precision** and **0.8721 ROC-AUC** on the held-out test set.
 
 To support customer retention decisions under limited outreach capacity, a revenue-weighted ranking strategy was developed by combining predicted churn probability with monthly charges. On the held-out test set, the strategy achieved **70% Precision@30**, identifying 21 actual churners among 30 prioritized customers and capturing **10.16% of the total historical monthly charges associated with actual churners in the test set**.
 
 The project is framed as historical customer churn classification and customer prioritization simulation rather than a validated future-period churn prediction system, due to the absence of individual observation timestamps and precise churn event dates.
 
-# Business Understanding
+## Business Understanding
 
-## 1. Business Background
+### Business Background
 
 Telecommunications companies operate subscription-based services with customers having different demographic characteristics, service preferences, contract terms, and payment methods. Customer churn can disrupt ongoing customer relationships and put recurring revenue at risk.
 
 Understanding customer churn is therefore important for identifying customer groups that may require retention attention. However, when retention resources are limited, identifying customers who may churn is not sufficient. Businesses also need a structured approach to determine which customers should be prioritized for retention outreach.
 
-## 2. Business Problem
+### Business Problem
 
 The Q3 customer snapshot contains 7,043 records, of which 1,869 customers (26.54%) are recorded as churned. This indicates a notable level of historical customer churn within the dataset.
 
@@ -25,13 +27,13 @@ However, the overall churn rate does not reveal which individual customers shoul
 
 To represent limited retention outreach capacity, this project evaluates three assumed contact scenarios: 100, 200, and 300 customers per campaign. The 200-customer scenario is selected as the primary reference for the final prioritization policy. These capacities are simulation assumptions rather than verified operational limits of the fictional company.
 
-## 3. Business Questions
+### Business Questions
 
 1. What customer characteristics are associated with historical churn?
 2. How effectively can machine learning models distinguish customers recorded as churned from those who stayed and generate useful churn probability estimates?
 3. Under limited outreach capacity, which customers should be prioritized by combining churn probability with monthly-charge exposure?
 
-## 4. Project Objectives
+### Project Objectives
 
 **Data Science Objectives**
 
@@ -45,7 +47,7 @@ To represent limited retention outreach capacity, this project evaluates three a
 - Evaluate customer prioritization across simulated outreach capacities of 100, 200, and 300 customers per campaign.
 - Build a four-segment retention priority matrix to support differentiated customer outreach strategies.
 
-## 5. KPIs & Evaluation Metrics
+### KPIs & Evaluation Metrics
 
 | Evaluation Area | Metrics | Purpose |
 |---|---|---|
@@ -109,6 +111,14 @@ These feature groups provide a broad view of customer demographics, service usag
 
 The feature groups describe the variables available in the analytical dataset and do not represent the final model predictors. Feature selection and leakage assessment are discussed in the Data Preparation section.
 
+### Final Model Predictors - Experiment B
+
+| Feature Group | Selected Predictors |
+|---|---|
+| Demographics | `age`, `gender`, `married`, `number_of_dependents` |
+| Services | `phone_service`, `multiple_lines`, `internet_type`, `online_security`, `online_backup`, `device_protection`, `premium_tech_support`, `streaming_tv`, `streaming_movies`, `streaming_music`, `unlimited_data` |
+| Account & Billing | `contract`, `paperless_billing`, `payment_method`, `monthly_charges` |
+
 ### Target Variable
 
 The target variable is `churn_value`, representing the historical churn outcome of each customer.
@@ -154,13 +164,10 @@ In contrast, churn rates between female (26.92%) and male customers (26.16%) wer
 
 These findings suggest that marital status and dependent status show more noticeable historical differences in churn rates than gender in this dataset.
 
-<img width="795" height="551" alt="image" src="https://github.com/user-attachments/assets/e75ba2fd-d559-4972-93a1-65d186b95d75" />
 
-<img width="786" height="561" alt="image" src="https://github.com/user-attachments/assets/0a187314-94c4-474c-9b9d-3e14480cbb0f" />
+![Churn rate by marital status](<img width="786" height="561" alt="image" src="https://github.com/user-attachments/assets/0a187314-94c4-474c-9b9d-3e14480cbb0f" />)
 
-<img width="796" height="533" alt="image" src="https://github.com/user-attachments/assets/8631f836-1aff-4d17-8541-f39158cc37db" />
-
-<img width="774" height="539" alt="image" src="https://github.com/user-attachments/assets/10cf9499-bae9-4992-b916-5b1d1924158a" />
+![Churn rate by dependents](<img width="796" height="533" alt="image" src="https://github.com/user-attachments/assets/8631f836-1aff-4d17-8541-f39158cc37db" />)
 
 ### 2. Service & Subscription Analysis
 
